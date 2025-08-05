@@ -73,7 +73,7 @@
   (expires-in-blocks (optional uint))
   (metadata (string-ascii 256)))
   (let ((card-id (+ (var-get card-id-nonce) u1))
-        (current-block (block-height))
+        (current-block stacks-block-height)
         (expires-at (match expires-in-blocks
                       blocks (some (+ current-block blocks))
                       none)))
@@ -132,7 +132,7 @@
 ;; Redeem gift card (full or partial amount)
 (define-public (redeem-gift-card (card-id uint) (amount uint) (description (string-ascii 256)))
   (let ((card-data (unwrap! (map-get? gift-cards { card-id: card-id }) ERR_CARD_NOT_FOUND))
-        (current-block (block-height))
+        (current-block stacks-block-height)
         (tx-count-data (default-to { count: u0 } (map-get? card-transaction-count { card-id: card-id })))
         (new-tx-index (get count tx-count-data)))
 
@@ -193,7 +193,7 @@
 ;; Transfer gift card to another recipient
 (define-public (transfer-gift-card (card-id uint) (new-recipient principal))
   (let ((card-data (unwrap! (map-get? gift-cards { card-id: card-id }) ERR_CARD_NOT_FOUND))
-        (current-block (block-height))
+        (current-block stacks-block-height)
         (tx-count-data (default-to { count: u0 } (map-get? card-transaction-count { card-id: card-id })))
         (new-tx-index (get count tx-count-data)))
 
@@ -287,7 +287,7 @@
         (get is-active card-data)
         (> (get current-balance card-data) u0)
         (match (get expires-at card-data)
-          expires-block (<= (block-height) expires-block)
+          expires-block (<= stacks-block-height expires-block)
           true))
     false))
 
